@@ -17,9 +17,8 @@ that can only happen for a configuration that is trivial everywhere.
 
 ## Method
 
-1. The Coulomb potential is real-analytic away from the charges. Mathlib has no real-analyticity
-   for `log`, `sqrt` or `rpow`, so real `log` is obtained as the real part of the complex
-   logarithm, and `‖v - c‖⁻¹ = exp (-½ log ‖v - c‖²)`.
+1. The Coulomb potential is real-analytic away from the charges. Mathlib has real-analyticity of
+   `log` (`analyticAt_log`) but not of `rpow`, so write `‖v - c‖⁻¹ = exp (-½ log ‖v - c‖²)`.
 2. Space minus finitely many points is connected (dimension `≥ 2`), so by the identity theorem
    a potential that is locally constant somewhere is constant on all of it.
 3. Near a location `c`, `V(w) ‖w - c‖ → (net charge at c)`. For a constant `V` this product
@@ -32,16 +31,6 @@ open Classical
 namespace FormalPhysics
 
 /-! ## Real-analyticity -/
-
-/-- Real `log` is analytic on `(0, ∞)`: it is the real part of the complex logarithm. -/
-theorem analyticAt_real_log {t : ℝ} (ht : 0 < t) : AnalyticAt ℝ Real.log t := by
-  have h1 : AnalyticAt ℝ Complex.log (t : ℂ) :=
-    (analyticAt_clog (Complex.ofReal_mem_slitPlane.mpr ht)).restrictScalars
-  have h2 : AnalyticAt ℝ (Complex.reCLM ∘ Complex.log ∘ Complex.ofRealCLM) t :=
-    (Complex.reCLM.analyticAt _).comp (h1.comp_of_eq (Complex.ofRealCLM.analyticAt t) rfl)
-  have h3 : (Complex.reCLM ∘ Complex.log ∘ Complex.ofRealCLM) = Real.log :=
-    funext fun x => by simp [Complex.log_ofReal_re]
-  rwa [h3] at h2
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -61,7 +50,7 @@ theorem analyticAt_inv_norm_sub {c w : E} (hw : w ≠ c) :
     have := norm_pos_iff.mpr (sub_ne_zero.mpr hw)
     positivity
   have h1 : AnalyticAt ℝ (Real.log ∘ fun v : E => ‖v - c‖ ^ 2) w :=
-    (analyticAt_real_log hpos).comp_of_eq (analyticAt_norm_sub_sq c w) rfl
+    (analyticAt_log hpos).comp_of_eq (analyticAt_norm_sub_sq c w) rfl
   have h2 : AnalyticAt ℝ (fun v : E => Real.exp (-(1 / 2 : ℝ) * Real.log (‖v - c‖ ^ 2))) w :=
     (analyticAt_const.mul h1).rexp'
   refine h2.congr ?_
